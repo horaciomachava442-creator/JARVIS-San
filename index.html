@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#050b18;color:#d9efff;
+  font-family:Arial,sans-serif;text-align:center;
+  min-height:100vh;padding:35px 18px;
+}
+h1{color:#54caff;letter-spacing:5px}
+.circle{
+  width:190px;height:190px;border:3px solid #27baff;
+  border-radius:50%;margin:45px auto;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 35px #087ebd;
+}
+.core{
+  width:110px;height:110px;border-radius:50%;
+  background:#087ebd;box-shadow:0 0 35px #27baff;
+}
+button{
+  background:#087ebd;color:white;border:0;
+  padding:16px 28px;border-radius:30px;
+  font-size:17px;margin:10px;
+}
+#status{color:#54caff;margin:20px}
+#answer{margin:25px auto;max-width:500px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<h1>J.A.R.V.I.S.</h1>
+<p>PERSONAL AI ASSISTANT</p>
+
+<div class="circle">
+  <div class="core"></div>
+</div>
+
+<h3 id="status">Sistema pronto.</h3>
+
+<button onclick="listen()">🎙️ FALAR COM JARVIS</button>
+
+<div id="answer">Aguardando o teu comando...</div>
+
+<script>
+const statusText = document.getElementById("status");
+const answer = document.getElementById("answer");
+
+function speak(text){
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "pt-PT";
+  voice.rate = 0.95;
+  speechSynthesis.speak(voice);
+}
+
+function listen(){
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if(!Recognition){
+    statusText.textContent = "Voz não suportada neste navegador.";
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "pt-PT";
+  recognition.start();
+
+  statusText.textContent = "Estou a ouvir...";
+
+  recognition.onresult = function(event){
+    const command = event.results[0][0].transcript.toLowerCase();
+    answer.textContent = "Tu: " + command;
+
+    let reply = "Ainda estou a aprender. Como posso ajudar?";
+
+    if(command.includes("olá") || command.includes("ola")){
+      reply = "Olá! Estou aqui. Como posso ajudar?";
+    } else if(command.includes("teu nome")){
+      reply = "Sou JARVIS, o teu assistente pessoal.";
+    } else if(command.includes("hora")){
+      reply = "A hora atual é " +
+        new Date().toLocaleTimeString("pt-PT");
+    } else if(command.includes("obrigado")){
+      reply = "Sempre às ordens.";
+    }
+
+    answer.textContent += "\nJARVIS: " + reply;
+    statusText.textContent = "Comando recebido.";
+    speak(reply);
+  };
+
+  recognition.onerror = function(){
+    statusText.textContent = "Não consegui ouvir. Tenta novamente.";
+  };
+
+  recognition.onend = function(){
+    if(statusText.textContent === "Estou a ouvir..."){
+      statusText.textContent = "Sistema pronto.";
+    }
+  };
+}
+</script>
+
+</body>
+</html>
